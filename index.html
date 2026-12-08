@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Lab: 217 kinds of growth for Blender</title>
+<meta name="description" content="Growth Lab grows 217 kinds of growth in Blender: plants, coral, fungi, frost, networks, sci-fi, magic, anime, horror, sweets and more, over your mesh or from the 3D cursor, animated with one slider.">
+<meta property="og:title" content="Growth Lab for Blender">
+<meta property="og:description" content="217 kinds of growth, live in your viewport and animated with one slider.">
+<meta property="og:image" content="https://blenderprocedural.github.io/growth-lab/images/og.jpg">
+<meta name="theme-color" content="#0b0c0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 30V14M16 20l-7-7M16 16l7-6M9 13l-4 1M9 13V8M23 10l4 1M23 10l-1-5' stroke='%23c4ef5c' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<script>
+  // Inside the store's iframe the page scales with the frame width (1rem = 1/52 of it, 16px at 832px), so its height
+  // is a fixed multiple of its width. ?embed=1 shows that scaled layout in a normal tab; opened directly it is a
+  // centred 832px column.
+  (function () {
+    var framed = window.self !== window.top;
+    var embed = framed || /[?&]embed=1/.test(location.search);
+    document.documentElement.className = (embed ? "embed" : "standalone") + (framed ? " framed" : "");
+  })();
+</script>
+<style>
+  :root {
+    --bg: #0b0c0b; --raise: #121411; --tile: #1a1c19;
+    --line: rgba(238, 241, 232, .12); --line2: rgba(238, 241, 232, .22);
+    --bone: #eef1e8; --text: #bcc1b5; --dim: #878c81; --lime: #c4ef5c;
+    --hair: .0625rem; /* 1px at 832px: hairlines scale with the frame too */
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; background: var(--bg); }
+  html.embed { font-size: calc(100vw / 52); }
+  html.framed, html.framed body { overflow: hidden; }
+  html.standalone body { padding: 2.5rem 0 4rem; }
+  @media (max-width: 880px) {
+    html.standalone { font-size: calc((100vw - 16px) / 52); }
+    html.standalone body { padding: 8px 0 24px; }
+  }
+  body { background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  .page { width: 52rem; margin: 0 auto; background: var(--bg); overflow: hidden; }
+  html.standalone .page { border-radius: .75rem; outline: var(--hair) solid var(--line); }
+  video, img { display: block; width: 100%; height: auto; background: var(--tile); }
+  a { color: var(--bone); text-decoration-color: var(--lime); text-underline-offset: .2em; }
+  b, strong { color: var(--bone); font-weight: 700; }
+
+  /* head */
+  .head { padding: 3.2rem 2.5rem 2.2rem; }
+  .head h1 { font-size: 5rem; line-height: .9; letter-spacing: -.035em; color: var(--bone); font-weight: 700; }
+  .head h1 span { color: var(--lime); }
+  .head p { margin-top: 1.3rem; font-size: 1.2rem; line-height: 1.5; color: var(--text); max-width: 40rem; }
+  .mosaic { display: grid; grid-template-columns: repeat(6, 1fr); gap: .1875rem; }
+  .mosaic video { aspect-ratio: 384 / 358; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 2.5rem;
+           box-shadow: inset 0 calc(-1 * var(--hair)) 0 var(--line); }
+  .facts div { padding: 1.5rem 0 1.4rem; }
+  .facts b { display: block; font-size: 2.5rem; line-height: 1; letter-spacing: -.03em; }
+  .facts span { display: block; margin-top: .45rem; font-size: .9rem; color: var(--dim); }
+
+  /* sections */
+  .sec { padding: 3.6rem 2.5rem 0; }
+  .sec h2 { font-size: 2.7rem; line-height: 1.02; letter-spacing: -.03em; color: var(--bone); font-weight: 700; }
+  .sec > p { margin-top: 1rem; font-size: 1.05rem; max-width: 42rem; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem 2.4rem; margin-top: 2.2rem; }
+  .steps h3 { font-size: 1.2rem; line-height: 1.2; color: var(--bone); }
+  .steps h3 i { font-style: normal; color: var(--lime); margin-right: .5rem; }
+  .steps p { margin-top: .45rem; font-size: .95rem; line-height: 1.58; }
+
+  /* the register */
+  .fam { margin-top: 2.6rem; }
+  .fam-h { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: .6rem;
+           box-shadow: inset 0 calc(-1 * var(--hair)) 0 var(--line2); margin-bottom: .9rem; }
+  .fam-h h3 { font-size: 1.6rem; line-height: 1.1; letter-spacing: -.02em; color: var(--bone); }
+  .fam-h span { font-size: .95rem; color: var(--dim); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.05rem .6rem; }
+  .grid video { aspect-ratio: 384 / 358; border-radius: .75rem; cursor: pointer; }
+  figcaption { margin-top: .5rem; font-size: .92rem; line-height: 1.25; color: var(--bone); font-weight: 700; }
+  figcaption i { font-style: normal; font-weight: 400; color: var(--dim); margin-right: .45rem;
+                 font-variant-numeric: tabular-nums; }
+
+  /* library, specs, AI */
+  .shot { margin-top: 2rem; }
+  .shot img { border-radius: .75rem; aspect-ratio: 16 / 9; }
+  .shot figcaption { font-weight: 400; color: var(--dim); font-size: .85rem; }
+  dl { display: grid; grid-template-columns: 11rem 1fr; margin-top: 1.8rem; }
+  dt, dd { padding: .95rem 0; box-shadow: inset 0 var(--hair) 0 var(--line); font-size: .95rem; line-height: 1.55; }
+  dt { color: var(--bone); font-weight: 700; }
+  .ai { margin: 3.6rem 0 0; padding: 2.6rem 2.5rem 2.7rem; background: var(--raise);
+        box-shadow: inset 0 var(--hair) 0 var(--line), inset 0 calc(-1 * var(--hair)) 0 var(--line); }
+  .ai h2 { font-size: 2.1rem; line-height: 1.05; letter-spacing: -.025em; color: var(--bone); }
+  .ai p { margin-top: .8rem; font-size: 1rem; max-width: 44rem; }
+  footer { padding: 1.8rem 2.5rem 2rem; font-size: .85rem; color: var(--dim); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <h1>Growth Lab<span>.</span></h1>
+    <p>217 kinds of growth for Blender. Trees, coral, frost, fungi, lightning, circuits, shields, magic circles,
+      horror and sweets grow over your mesh or out of the 3D cursor, live in the viewport, and animate with a single slider.</p>
+  </header>
+  <div class="mosaic">
+      <video data-src="media/tree.mp4" data-poster="images/p/tree.jpg" muted loop playsinline preload="none" aria-label="Tree growing"></video>
+      <video data-t="2.14" data-src="media/lightning.mp4" data-poster="images/p/lightning.jpg" muted loop playsinline preload="none" aria-label="Lightning growing"></video>
+      <video data-t="4.28" data-src="media/rdcoral.mp4" data-poster="images/p/rdcoral.jpg" muted loop playsinline preload="none" aria-label="Reaction: Coral growing"></video>
+      <video data-t="0.92" data-src="media/hexshield.mp4" data-poster="images/p/hexshield.jpg" muted loop playsinline preload="none" aria-label="Hex Shield growing"></video>
+      <video data-t="3.06" data-src="media/toonboom.mp4" data-poster="images/p/toonboom.jpg" muted loop playsinline preload="none" aria-label="Toon Explosion growing"></video>
+      <video data-t="5.19" data-src="media/seafan.mp4" data-poster="images/p/seafan.jpg" muted loop playsinline preload="none" aria-label="Sea Fan growing"></video>
+      <video data-t="1.83" data-src="media/portal.mp4" data-poster="images/p/portal.jpg" muted loop playsinline preload="none" aria-label="Spark Portal growing"></video>
+      <video data-t="3.97" data-src="media/sakura.mp4" data-poster="images/p/sakura.jpg" muted loop playsinline preload="none" aria-label="Cherry Blossom growing"></video>
+      <video data-t="0.61" data-src="media/thermal.mp4" data-poster="images/p/thermal.jpg" muted loop playsinline preload="none" aria-label="Thermal Vision growing"></video>
+      <video data-t="2.75" data-src="media/nautilus.mp4" data-poster="images/p/nautilus.jpg" muted loop playsinline preload="none" aria-label="Nautilus growing"></video>
+      <video data-t="4.89" data-src="media/lava.mp4" data-poster="images/p/lava.jpg" muted loop playsinline preload="none" aria-label="Lava Flow growing"></video>
+      <video data-t="1.53" data-src="media/hearts.mp4" data-poster="images/p/hearts.jpg" muted loop playsinline preload="none" aria-label="Love Hearts growing"></video>
+      <video data-t="3.67" data-src="media/stainedglass.mp4" data-poster="images/p/stainedglass.jpg" muted loop playsinline preload="none" aria-label="Stained Glass growing"></video>
+      <video data-t="0.31" data-src="media/blackhole.mp4" data-poster="images/p/blackhole.jpg" muted loop playsinline preload="none" aria-label="Black Hole growing"></video>
+      <video data-t="2.44" data-src="media/icefern.mp4" data-poster="images/p/icefern.jpg" muted loop playsinline preload="none" aria-label="Ice Dendrite growing"></video>
+      <video data-t="4.58" data-src="media/toonfire.mp4" data-poster="images/p/toonfire.jpg" muted loop playsinline preload="none" aria-label="Toon Flames growing"></video>
+      <video data-t="1.22" data-src="media/wisteria.mp4" data-poster="images/p/wisteria.jpg" muted loop playsinline preload="none" aria-label="Wisteria growing"></video>
+      <video data-t="3.36" data-src="media/bricks.mp4" data-poster="images/p/bricks.jpg" muted loop playsinline preload="none" aria-label="Toy Bricks growing"></video>
+  </div>
+  <div class="facts">
+    <div><b>217</b><span>growth types</span></div>
+    <div><b>14</b><span>families</span></div>
+    <div><b>23</b><span>growth engines</span></div>
+    <div><b>5.2 + 5.3</b><span>Blender versions</span></div>
+  </div>
+
+  <section class="sec" id="how">
+    <h2>Pick it. Grow it. Play it.</h2>
+    <div class="steps">
+      <div><h3><i>1</i>Pick</h3><p>Choose a family and a type in the <b>Growth Lab</b> tab of the sidebar. Types that grow on a
+        surface use the selected mesh; the others grow at the 3D cursor.</p></div>
+      <div><h3><i>2</i>Grow</h3><p>Press <b>Grow</b>. With <b>Watch It Grow</b> on you see it happen in the viewport, and Esc
+        stops early and keeps what has grown. A new seed gives a new variation.</p></div>
+      <div><h3><i>3</i>Animate</h3><p>Growth is one value from 0 to 1. <b>Animate Growth</b> keyframes it from the current
+        frame, so it grows when you press play, in the viewport and in the render.</p></div>
+      <div><h3><i>4</i>Finish</h3><p><b>Set Look</b> recolours it, <b>Studio Setup</b> adds a backdrop, soft lights and a
+        camera, <b>Copy as Mesh</b> gives a plain mesh to sculpt, export or 3D print.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="types">
+    <h2>All 217, growing.</h2>
+    <p>Every clip is the add-on's own result, rendered in EEVEE with its Studio Setup: types that need a surface grow on
+      a plain Suzanne, the others from the 3D cursor. Each clip opens on the finished growth, then grows again from
+      nothing. Click a clip to pause it.</p>
+    <div class="fam" id="plant">
+      <div class="fam-h"><h3>Plants</h3><span>30 types</span></div>
+      <div class="grid">
+        <figure title="Space colonization: branches compete for the space of the crown"><video data-src="media/tree.mp4" data-poster="images/p/tree.jpg" muted loop playsinline preload="none" aria-label="Tree growing"></video><figcaption><i>001</i>Tree</figcaption></figure>
+        <figure title="Space colonization pulled down by gravity"><video data-src="media/roots.mp4" data-poster="images/p/roots.jpg" muted loop playsinline preload="none" aria-label="Roots growing"></video><figcaption><i>002</i>Roots</figcaption></figure>
+        <figure title="Bracketed L-system: every branch is rewritten into smaller copies of itself"><video data-src="media/shrub.mp4" data-poster="images/p/shrub.jpg" muted loop playsinline preload="none" aria-label="Shrub growing"></video><figcaption><i>003</i>Shrub</figcaption></figure>
+        <figure title="L-system frond: the classic fern grammar, flat and feathered"><video data-src="media/fern.mp4" data-poster="images/p/fern.jpg" muted loop playsinline preload="none" aria-label="Fern growing"></video><figcaption><i>004</i>Fern</figcaption></figure>
+        <figure title="L-system tree with three-way forks that spiral around the trunk"><video data-src="media/sapling.mp4" data-poster="images/p/sapling.jpg" muted loop playsinline preload="none" aria-label="Sapling growing"></video><figcaption><i>005</i>Sapling</figcaption></figure>
+        <figure title="Stochastic L-system: the same rule gives a different plant each time"><video data-src="media/seaweed.mp4" data-poster="images/p/seaweed.jpg" muted loop playsinline preload="none" aria-label="Seaweed growing"></video><figcaption><i>006</i>Seaweed</figcaption></figure>
+        <figure title="A climber: shoots creep over the surface, fork and put out leaves"><video data-src="media/ivy.mp4" data-poster="images/p/ivy.jpg" muted loop playsinline preload="none" aria-label="Ivy growing"></video><figcaption><i>007</i>Ivy</figcaption></figure>
+        <figure title="Runions&#x27; leaf venation: veins grow towards auxin sources and fuse into loops"><video data-src="media/leaf.mp4" data-poster="images/p/leaf.jpg" muted loop playsinline preload="none" aria-label="Leaf Veins growing"></video><figcaption><i>008</i>Leaf Veins</figcaption></figure>
+        <figure title="Vogel&#x27;s phyllotaxis: each seed sits 137.5 degrees from the last"><video data-src="media/sunflower.mp4" data-poster="images/p/sunflower.jpg" muted loop playsinline preload="none" aria-label="Sunflower growing"></video><figcaption><i>009</i>Sunflower</figcaption></figure>
+        <figure title="Phyllotaxis rosette: new leaves are born upright in the centre and lie down as they age"><video data-src="media/succulent.mp4" data-poster="images/p/succulent.jpg" muted loop playsinline preload="none" aria-label="Succulent growing"></video><figcaption><i>010</i>Succulent</figcaption></figure>
+        <figure title="Phyllotaxis flower: hundreds of petals in interlocking spirals"><video data-src="media/dahlia.mp4" data-poster="images/p/dahlia.jpg" muted loop playsinline preload="none" aria-label="Dahlia growing"></video><figcaption><i>011</i>Dahlia</figcaption></figure>
+        <figure title="Phyllotaxis on a cone: scales spiral up the axis"><video data-src="media/pinecone.mp4" data-poster="images/p/pinecone.jpg" muted loop playsinline preload="none" aria-label="Pine Cone growing"></video><figcaption><i>012</i>Pine Cone</figcaption></figure>
+        <figure title="A meadow of flowers in mixed colours: each one sprouts, opens its head and turns to the light"><video data-src="media/wildflowers.mp4" data-poster="images/p/wildflowers.jpg" muted loop playsinline preload="none" aria-label="Wildflowers growing"></video><figcaption><i>013</i>Wildflowers</figcaption></figure>
+        <figure title="Tufts of grass blades that lean out and droop at the tips, some of them dry"><video data-src="media/grass.mp4" data-poster="images/p/grass.jpg" muted loop playsinline preload="none" aria-label="Grass growing"></video><figcaption><i>014</i>Grass</figcaption></figure>
+        <figure title="A thorny climber: canes creep over the surface with serrated three-part leaves and hooked prickles"><video data-src="media/bramble.mp4" data-poster="images/p/bramble.jpg" muted loop playsinline preload="none" aria-label="Bramble growing"></video><figcaption><i>015</i>Bramble</figcaption></figure>
+        <figure title="A rose that climbs the surface and opens deep red blooms between its leaves"><video data-src="media/climbrose.mp4" data-poster="images/p/climbrose.jpg" muted loop playsinline preload="none" aria-label="Climbing Rose growing"></video><figcaption><i>016</i>Climbing Rose</figcaption></figure>
+        <figure title="Space colonization with a wide, spreading crown in full bloom"><video data-src="media/sakura.mp4" data-poster="images/p/sakura.jpg" muted loop playsinline preload="none" aria-label="Cherry Blossom growing"></video><figcaption><i>017</i>Cherry Blossom</figcaption></figure>
+        <figure title="Space colonization over a surface from the top down: roots that grip a rock"><video data-src="media/surfroots.mp4" data-poster="images/p/surfroots.jpg" muted loop playsinline preload="none" aria-label="Creeping Roots growing"></video><figcaption><i>018</i>Creeping Roots</figcaption></figure>
+        <figure title="Seeds in a golden-angle spiral round a ball, each with its parachute of fine hairs"><video data-src="media/dandelion.mp4" data-poster="images/p/dandelion.jpg" muted loop playsinline preload="none" aria-label="Dandelion Clock growing"></video><figcaption><i>019</i>Dandelion Clock</figcaption></figure>
+        <figure title="Mammillaria: spined warts packed in phyllotaxis spirals over a globe"><video data-src="media/cactus.mp4" data-poster="images/p/cactus.jpg" muted loop playsinline preload="none" aria-label="Globe Cactus growing"></video><figcaption><i>020</i>Globe Cactus</figcaption></figure>
+        <figure title="A twining climber that hangs long racemes of lilac flowers, opening from the top of each cluster down"><video data-src="media/wisteria.mp4" data-poster="images/p/wisteria.jpg" muted loop playsinline preload="none" aria-label="Wisteria growing"></video><figcaption><i>021</i>Wisteria</figcaption></figure>
+        <figure title="A vine creeps over the surface and hangs heavy bunches of dusty purple grapes"><video data-src="media/grapevine.mp4" data-poster="images/p/grapevine.jpg" muted loop playsinline preload="none" aria-label="Grapevine growing"></video><figcaption><i>022</i>Grapevine</figcaption></figure>
+        <figure title="A thin climbing bindweed with blue trumpet flowers, white in the throat"><video data-src="media/morningglory.mp4" data-poster="images/p/morningglory.jpg" muted loop playsinline preload="none" aria-label="Morning Glory growing"></video><figcaption><i>023</i>Morning Glory</figcaption></figure>
+        <figure title="Space colonization in a cone: a conifer with whorls of needle sprays, wide at the foot"><video data-src="media/firtree.mp4" data-poster="images/p/firtree.jpg" muted loop playsinline preload="none" aria-label="Fir Tree growing"></video><figcaption><i>024</i>Fir Tree</figcaption></figure>
+        <figure title="Jointed bamboo canes shoot up in a grove, each node with a ring and a few leaves"><video data-src="media/bamboo.mp4" data-poster="images/p/bamboo.jpg" muted loop playsinline preload="none" aria-label="Bamboo growing"></video><figcaption><i>025</i>Bamboo</figcaption></figure>
+        <figure title="Clumps of grey-green stems carry purple flower spikes that open from the bottom up"><video data-src="media/lavender.mp4" data-poster="images/p/lavender.jpg" muted loop playsinline preload="none" aria-label="Lavender growing"></video><figcaption><i>026</i>Lavender</figcaption></figure>
+        <figure title="Rosettes of hinged traps, red inside and fringed with long teeth"><video data-src="media/flytrap.mp4" data-poster="images/p/flytrap.jpg" muted loop playsinline preload="none" aria-label="Venus Flytrap growing"></video><figcaption><i>027</i>Venus Flytrap</figcaption></figure>
+        <figure title="Tall veined pitchers with a ribbed rim and a lid, standing in groups"><video data-src="media/pitcher.mp4" data-poster="images/p/pitcher.jpg" muted loop playsinline preload="none" aria-label="Pitcher Plant growing"></video><figcaption><i>028</i>Pitcher Plant</figcaption></figure>
+        <figure title="Ribbed columnar cacti with spines along the ridges; the old ones grow arms"><video data-src="media/saguaro.mp4" data-poster="images/p/saguaro.jpg" muted loop playsinline preload="none" aria-label="Saguaro growing"></video><figcaption><i>029</i>Saguaro</figcaption></figure>
+        <figure title="Round floating pads and pink lotus flowers that open over the water"><video data-src="media/lotus.mp4" data-poster="images/p/lotus.jpg" muted loop playsinline preload="none" aria-label="Lotus Pond growing"></video><figcaption><i>030</i>Lotus Pond</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="sea">
+      <div class="fam-h"><h3>Sea</h3><span>21 types</span></div>
+      <div class="grid">
+        <figure title="Space colonization in a flat fan, like a gorgonian"><video data-src="media/seafan.mp4" data-poster="images/p/seafan.jpg" muted loop playsinline preload="none" aria-label="Sea Fan growing"></video><figcaption><i>031</i>Sea Fan</figcaption></figure>
+        <figure title="Diffusion-limited aggregation: drifting particles stick where they touch"><video data-src="media/coral.mp4" data-poster="images/p/coral.jpg" muted loop playsinline preload="none" aria-label="Branching Coral growing"></video><figcaption><i>032</i>Branching Coral</figcaption></figure>
+        <figure title="Differential line growth, filled and raised into ridges"><video data-src="media/brain.mp4" data-poster="images/p/brain.jpg" muted loop playsinline preload="none" aria-label="Brain Coral growing"></video><figcaption><i>033</i>Brain Coral</figcaption></figure>
+        <figure title="Differential growth: the rim grows faster than the centre and buckles"><video data-src="media/ruffle.mp4" data-poster="images/p/ruffle.jpg" muted loop playsinline preload="none" aria-label="Ruffled Coral growing"></video><figcaption><i>034</i>Ruffled Coral</figcaption></figure>
+        <figure title="Differential growth with a narrow rim and an upward pull"><video data-src="media/lettuce.mp4" data-poster="images/p/lettuce.jpg" muted loop playsinline preload="none" aria-label="Sea Lettuce growing"></video><figcaption><i>035</i>Sea Lettuce</figcaption></figure>
+        <figure title="Raup&#x27;s shell model: a tube that widens as it coils"><video data-src="media/nautilus.mp4" data-poster="images/p/nautilus.jpg" muted loop playsinline preload="none" aria-label="Nautilus growing"></video><figcaption><i>036</i>Nautilus</figcaption></figure>
+        <figure title="Raup&#x27;s shell model with a high translation: a tall spire"><video data-src="media/turret.mp4" data-poster="images/p/turret.jpg" muted loop playsinline preload="none" aria-label="Turret Shell growing"></video><figcaption><i>037</i>Turret Shell</figcaption></figure>
+        <figure title="Raup&#x27;s shell model: a ribbed flat coil with an open centre"><video data-src="media/ammonite.mp4" data-poster="images/p/ammonite.jpg" muted loop playsinline preload="none" aria-label="Ammonite growing"></video><figcaption><i>038</i>Ammonite</figcaption></figure>
+        <figure title="Settlers that crowd together in colonies and grow from a foot"><video data-src="media/barnacles.mp4" data-poster="images/p/barnacles.jpg" muted loop playsinline preload="none" aria-label="Barnacles growing"></video><figcaption><i>039</i>Barnacles</figcaption></figure>
+        <figure title="Anemones settle in groups and open a crown of curling tentacles"><video data-src="media/anemones.mp4" data-poster="images/p/anemones.jpg" muted loop playsinline preload="none" aria-label="Sea Anemones growing"></video><figcaption><i>040</i>Sea Anemones</figcaption></figure>
+        <figure title="Dense clumps of white tubes with red plumes, as round deep-sea vents"><video data-src="media/tubeworms.mp4" data-poster="images/p/tubeworms.jpg" muted loop playsinline preload="none" aria-label="Tube Worms growing"></video><figcaption><i>041</i>Tube Worms</figcaption></figure>
+        <figure title="Spiny urchins gather on the rock"><video data-src="media/urchins.mp4" data-poster="images/p/urchins.jpg" muted loop playsinline preload="none" aria-label="Sea Urchins growing"></video><figcaption><i>042</i>Sea Urchins</figcaption></figure>
+        <figure title="Mussels crowd into a bed, standing on their narrow ends"><video data-src="media/mussels.mp4" data-poster="images/p/mussels.jpg" muted loop playsinline preload="none" aria-label="Mussel Bed growing"></video><figcaption><i>043</i>Mussel Bed</figcaption></figure>
+        <figure title="Colonies of button polyps in fluorescent colours"><video data-src="media/zoanthids.mp4" data-poster="images/p/zoanthids.jpg" muted loop playsinline preload="none" aria-label="Zoanthids growing"></video><figcaption><i>044</i>Zoanthids</figcaption></figure>
+        <figure title="Sparse space colonization with thick, blunt branches like antlers"><video data-src="media/staghorn.mp4" data-poster="images/p/staghorn.jpg" muted loop playsinline preload="none" aria-label="Staghorn Coral growing"></video><figcaption><i>045</i>Staghorn Coral</figcaption></figure>
+        <figure title="Tall kelp stipes rise in a forest, with wavy blades on gas bladders"><video data-src="media/kelp.mp4" data-poster="images/p/kelp.jpg" muted loop playsinline preload="none" aria-label="Giant Kelp growing"></video><figcaption><i>046</i>Giant Kelp</figcaption></figure>
+        <figure title="Five-armed sea stars cling to the rock, studded with knobs"><video data-src="media/starfish.mp4" data-poster="images/p/starfish.jpg" muted loop playsinline preload="none" aria-label="Starfish growing"></video><figcaption><i>047</i>Starfish</figcaption></figure>
+        <figure title="Ribbed scallop shells in sunset colours scattered over the surface"><video data-src="media/seashells.mp4" data-poster="images/p/seashells.jpg" muted loop playsinline preload="none" aria-label="Seashells growing"></video><figcaption><i>048</i>Seashells</figcaption></figure>
+        <figure title="Glowing moon jellies drift up round the object, trailing their tentacles"><video data-src="media/jellyfish.mp4" data-poster="images/p/jellyfish.jpg" muted loop playsinline preload="none" aria-label="Jellyfish growing"></video><figcaption><i>049</i>Jellyfish</figcaption></figure>
+        <figure title="Twin spiral plumes in bright colours pop out of the coral"><video data-src="media/xmasworms.mp4" data-poster="images/p/xmasworms.jpg" muted loop playsinline preload="none" aria-label="Christmas Tree Worms growing"></video><figcaption><i>050</i>Christmas Tree Worms</figcaption></figure>
+        <figure title="Raup&#x27;s shell model with a tall spire, knobbed shoulders and a flared pink mouth"><video data-src="media/conch.mp4" data-poster="images/p/conch.jpg" muted loop playsinline preload="none" aria-label="Conch Shell growing"></video><figcaption><i>051</i>Conch Shell</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="fungi">
+      <div class="fam-h"><h3>Fungi &amp; Moss</h3><span>13 types</span></div>
+      <div class="grid">
+        <figure title="Fruiting bodies sprout in clusters and lean towards the light"><video data-src="media/mushrooms.mp4" data-poster="images/p/mushrooms.jpg" muted loop playsinline preload="none" aria-label="Mushrooms growing"></video><figcaption><i>052</i>Mushrooms</figcaption></figure>
+        <figure title="Bioluminescent bonnets (Mycena): thin stems, bell caps, green light"><video data-src="media/glowcaps.mp4" data-poster="images/p/glowcaps.jpg" muted loop playsinline preload="none" aria-label="Glow Caps growing"></video><figcaption><i>053</i>Glow Caps</figcaption></figure>
+        <figure title="Hyphal tip growth: threads wander, fork and fuse into a net"><video data-src="media/mycelium.mp4" data-poster="images/p/mycelium.jpg" muted loop playsinline preload="none" aria-label="Mycelium growing"></video><figcaption><i>054</i>Mycelium</figcaption></figure>
+        <figure title="Physarum: thousands of agents follow and reinforce each other&#x27;s trails"><video data-src="media/slime.mp4" data-poster="images/p/slime.jpg" muted loop playsinline preload="none" aria-label="Slime Mould growing"></video><figcaption><i>055</i>Slime Mould</figcaption></figure>
+        <figure title="Eden growth: rosettes of overlapping lobes spread outwards from their edge"><video data-src="media/lichen.mp4" data-poster="images/p/lichen.jpg" muted loop playsinline preload="none" aria-label="Lichen growing"></video><figcaption><i>056</i>Lichen</figcaption></figure>
+        <figure title="A cushion layer with moss shoots creeps over the mesh. Live modifier"><video data-src="media/moss.mp4" data-poster="images/p/moss.jpg" muted loop playsinline preload="none" aria-label="Moss growing"></video><figcaption><i>057</i>Moss</figcaption></figure>
+        <figure title="Round puffballs in little groups, young ones white and warty, old ones brown"><video data-src="media/puffballs.mp4" data-poster="images/p/puffballs.jpg" muted loop playsinline preload="none" aria-label="Puffballs growing"></video><figcaption><i>058</i>Puffballs</figcaption></figure>
+        <figure title="Orange club fungi that rise in wavy tufts from their host"><video data-src="media/cordyceps.mp4" data-poster="images/p/cordyceps.jpg" muted loop playsinline preload="none" aria-label="Cordyceps growing"></video><figcaption><i>059</i>Cordyceps</figcaption></figure>
+        <figure title="Shelf fungi (turkey tail) stack in tiers out of the sides, banded on top"><video data-src="media/bracket.mp4" data-poster="images/p/bracket.jpg" muted loop playsinline preload="none" aria-label="Bracket Fungus growing"></video><figcaption><i>060</i>Bracket Fungus</figcaption></figure>
+        <figure title="Fuzzy mould colonies spread in rings and put up spore stalks. Live modifier"><video data-src="media/mold.mp4" data-poster="images/p/mold.jpg" muted loop playsinline preload="none" aria-label="Mold growing"></video><figcaption><i>061</i>Mold</figcaption></figure>
+        <figure title="Mushrooms come up in a ring round the object, as the mycelium spreads outwards underground"><video data-src="media/fairyring.mp4" data-poster="images/p/fairyring.jpg" muted loop playsinline preload="none" aria-label="Fairy Ring growing"></video><figcaption><i>062</i>Fairy Ring</figcaption></figure>
+        <figure title="Red caps with white warts on white stems with a ring, in little troops"><video data-src="media/flyagaric.mp4" data-poster="images/p/flyagaric.jpg" muted loop playsinline preload="none" aria-label="Fly Agaric growing"></video><figcaption><i>063</i>Fly Agaric</figcaption></figure>
+        <figure title="White cushions of hanging spines grow out of the sides like frozen waterfalls"><video data-src="media/lionsmane.mp4" data-poster="images/p/lionsmane.jpg" muted loop playsinline preload="none" aria-label="Lion&#x27;s Mane growing"></video><figcaption><i>064</i>Lion&#x27;s Mane</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="ice">
+      <div class="fam-h"><h3>Ice &amp; Crystal</h3><span>20 types</span></div>
+      <div class="grid">
+        <figure title="Reiter&#x27;s model: vapour diffuses on a hexagonal lattice and freezes onto the crystal"><video data-src="media/snowflake.mp4" data-poster="images/p/snowflake.jpg" muted loop playsinline preload="none" aria-label="Snowflake growing"></video><figcaption><i>065</i>Snowflake</figcaption></figure>
+        <figure title="The same model with more vapour: broad, faceted arms"><video data-src="media/plate.mp4" data-poster="images/p/plate.jpg" muted loop playsinline preload="none" aria-label="Sectored Plate growing"></video><figcaption><i>066</i>Sectored Plate</figcaption></figure>
+        <figure title="Kobayashi&#x27;s phase-field model: a crystal front that branches as it releases heat"><video data-src="media/icefern.mp4" data-poster="images/p/icefern.jpg" muted loop playsinline preload="none" aria-label="Ice Dendrite growing"></video><figcaption><i>067</i>Ice Dendrite</figcaption></figure>
+        <figure title="Diffusion-limited aggregation on a surface: feathery frost with crystal plates"><video data-src="media/frost.mp4" data-poster="images/p/frost.jpg" muted loop playsinline preload="none" aria-label="Frost growing"></video><figcaption><i>068</i>Frost</figcaption></figure>
+        <figure title="Competitive crystal growth: the best-placed points grow tallest"><video data-src="media/crystals.mp4" data-poster="images/p/crystals.jpg" muted loop playsinline preload="none" aria-label="Crystal Cluster growing"></video><figcaption><i>069</i>Crystal Cluster</figcaption></figure>
+        <figure title="Drip growth: icicles hang where melt water drips off the lowest edges"><video data-src="media/icicles.mp4" data-poster="images/p/icicles.jpg" muted loop playsinline preload="none" aria-label="Icicles growing"></video><figcaption><i>070</i>Icicles</figcaption></figure>
+        <figure title="Flat diffusion-limited aggregation, like manganese on limestone"><video data-src="media/dendrite.mp4" data-poster="images/p/dendrite.jpg" muted loop playsinline preload="none" aria-label="Mineral Dendrite growing"></video><figcaption><i>071</i>Mineral Dendrite</figcaption></figure>
+        <figure title="Dielectric breakdown: the discharge follows the strongest field"><video data-src="media/lightning.mp4" data-poster="images/p/lightning.jpg" muted loop playsinline preload="none" aria-label="Lightning growing"></video><figcaption><i>072</i>Lightning</figcaption></figure>
+        <figure title="Clear six-sided quartz points, milky at the foot, some of them smoky"><video data-src="media/quartz.mp4" data-poster="images/p/quartz.jpg" muted loop playsinline preload="none" aria-label="Quartz Cluster growing"></video><figcaption><i>073</i>Quartz Cluster</figcaption></figure>
+        <figure title="Hopper crystals: square terraces that step into a hollow, with a rainbow of oxide"><video data-src="media/bismuth.mp4" data-poster="images/p/bismuth.jpg" muted loop playsinline preload="none" aria-label="Bismuth growing"></video><figcaption><i>074</i>Bismuth</figcaption></figure>
+        <figure title="Dripstone: ringed limestone cones hang where water drips, each with a drop at the tip"><video data-src="media/stalactites.mp4" data-poster="images/p/stalactites.jpg" muted loop playsinline preload="none" aria-label="Stalactites growing"></video><figcaption><i>075</i>Stalactites</figcaption></figure>
+        <figure title="Snow settles on every face that looks up and builds a soft layer. Live modifier"><video data-src="media/snow.mp4" data-poster="images/p/snow.jpg" muted loop playsinline preload="none" aria-label="Snow growing"></video><figcaption><i>076</i>Snow</figcaption></figure>
+        <figure title="A frost crust bristling with needle crystals. Live modifier"><video data-src="media/hoarfrost.mp4" data-poster="images/p/hoarfrost.jpg" muted loop playsinline preload="none" aria-label="Hoar Frost growing"></video><figcaption><i>077</i>Hoar Frost</figcaption></figure>
+        <figure title="A sparkling crust of tiny quartz crystals spreads over the surface. Live modifier"><video data-src="media/druzy.mp4" data-poster="images/p/druzy.jpg" muted loop playsinline preload="none" aria-label="Druzy growing"></video><figcaption><i>078</i>Druzy</figcaption></figure>
+        <figure title="Curling ribbons of needle ice grow out of the ground on a frosty morning"><video data-src="media/frostflowers.mp4" data-poster="images/p/frostflowers.jpg" muted loop playsinline preload="none" aria-label="Frost Flowers growing"></video><figcaption><i>079</i>Frost Flowers</figcaption></figure>
+        <figure title="Rosettes of sandy gypsum blades, like petals of stone"><video data-src="media/desertrose.mp4" data-poster="images/p/desertrose.jpg" muted loop playsinline preload="none" aria-label="Desert Rose growing"></video><figcaption><i>080</i>Desert Rose</figcaption></figure>
+        <figure title="A rock broken open: agate bands in the rim, amethyst points growing inwards"><video data-src="media/geode.mp4" data-poster="images/p/geode.jpg" muted loop playsinline preload="none" aria-label="Geode growing"></video><figcaption><i>081</i>Geode</figcaption></figure>
+        <figure title="Columnar jointing: hexagonal columns of uneven height, highest in the middle"><video data-src="media/basalt.mp4" data-poster="images/p/basalt.jpg" muted loop playsinline preload="none" aria-label="Basalt Columns growing"></video><figcaption><i>082</i>Basalt Columns</figcaption></figure>
+        <figure title="Brassy cubic crystals with striated faces, grown into each other"><video data-src="media/pyrite.mp4" data-poster="images/p/pyrite.jpg" muted loop playsinline preload="none" aria-label="Pyrite Cubes growing"></video><figcaption><i>083</i>Pyrite Cubes</figcaption></figure>
+        <figure title="A thick shell of blue ice freezes over the object from the feet up, with shards sticking out. Live modifier"><video data-src="media/icearmor.mp4" data-poster="images/p/icearmor.jpg" muted loop playsinline preload="none" aria-label="Ice Armor growing"></video><figcaption><i>084</i>Ice Armor</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="net">
+      <div class="fam-h"><h3>Networks</h3><span>9 types</span></div>
+      <div class="grid">
+        <figure title="Space colonization on a surface: vessels that reach every part"><video data-src="media/veins.mp4" data-poster="images/p/veins.jpg" muted loop playsinline preload="none" aria-label="Veins growing"></video><figcaption><i>085</i>Veins</figcaption></figure>
+        <figure title="Sparse space colonization from a centre"><video data-src="media/neuron.mp4" data-poster="images/p/neuron.jpg" muted loop playsinline preload="none" aria-label="Neuron growing"></video><figcaption><i>086</i>Neuron</figcaption></figure>
+        <figure title="Differential line growth: a loop that grows longer without crossing itself"><video data-src="media/labyrinth.mp4" data-poster="images/p/labyrinth.jpg" muted loop playsinline preload="none" aria-label="Labyrinth growing"></video><figcaption><i>087</i>Labyrinth</figcaption></figure>
+        <figure title="Differential line growth over a mesh: one glowing line that never crosses itself"><video data-src="media/surfmaze.mp4" data-poster="images/p/surfmaze.jpg" muted loop playsinline preload="none" aria-label="Surface Maze growing"></video><figcaption><i>088</i>Surface Maze</figcaption></figure>
+        <figure title="An orb web built in the spider&#x27;s order: frame, spokes, then the spiral"><video data-src="media/web.mp4" data-poster="images/p/web.jpg" muted loop playsinline preload="none" aria-label="Spider Web growing"></video><figcaption><i>089</i>Spider Web</figcaption></figure>
+        <figure title="A spreading front of blistered flesh with a vein network that follows it. Live modifier"><video data-src="media/infection.mp4" data-poster="images/p/infection.jpg" muted loop playsinline preload="none" aria-label="Infection growing"></video><figcaption><i>090</i>Infection</figcaption></figure>
+        <figure title="Dielectric breakdown: the discharge forks like diffusion-limited aggregation and burns into the surface"><video data-src="media/lichtenberg.mp4" data-poster="images/p/lichtenberg.jpg" muted loop playsinline preload="none" aria-label="Lichtenberg Burn growing"></video><figcaption><i>091</i>Lichtenberg Burn</figcaption></figure>
+        <figure title="Stars appear on the surface and are joined one by one into star figures"><video data-src="media/constellation.mp4" data-poster="images/p/constellation.jpg" muted loop playsinline preload="none" aria-label="Constellations growing"></video><figcaption><i>092</i>Constellations</figcaption></figure>
+        <figure title="Electrodeposition: copper grows as a fractal tree where the ions reach it first"><video data-src="media/copper.mp4" data-poster="images/p/copper.jpg" muted loop playsinline preload="none" aria-label="Electro Copper growing"></video><figcaption><i>093</i>Electro Copper</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="pattern">
+      <div class="fam-h"><h3>Patterns</h3><span>16 types</span></div>
+      <div class="grid">
+        <figure title="Gray-Scott reaction-diffusion on the mesh. Live simulation: press Play"><video data-src="media/rdcoral.mp4" data-poster="images/p/rdcoral.jpg" muted loop playsinline preload="none" aria-label="Reaction: Coral growing"></video><figcaption><i>094</i>Reaction: Coral</figcaption></figure>
+        <figure title="Gray-Scott in the spot regime: the spots of a poison frog"><video data-src="media/rdspots.mp4" data-poster="images/p/rdspots.jpg" muted loop playsinline preload="none" aria-label="Reaction: Spots growing"></video><figcaption><i>095</i>Reaction: Spots</figcaption></figure>
+        <figure title="Gray-Scott in the labyrinth regime: the ridges of a brain coral"><video data-src="media/rdmaze.mp4" data-poster="images/p/rdmaze.jpg" muted loop playsinline preload="none" aria-label="Reaction: Maze growing"></video><figcaption><i>096</i>Reaction: Maze</figcaption></figure>
+        <figure title="Gray-Scott in the hole regime: the pores of a sponge"><video data-src="media/rdholes.mp4" data-poster="images/p/rdholes.jpg" muted loop playsinline preload="none" aria-label="Reaction: Holes growing"></video><figcaption><i>097</i>Reaction: Holes</figcaption></figure>
+        <figure title="McCabe&#x27;s multi-scale Turing patterns: several pattern sizes compete"><video data-src="media/turing.mp4" data-poster="images/p/turing.jpg" muted loop playsinline preload="none" aria-label="Turing Relief growing"></video><figcaption><i>098</i>Turing Relief</figcaption></figure>
+        <figure title="A corroding front: flaking layers of rust over the metal. Live modifier"><video data-src="media/rust.mp4" data-poster="images/p/rust.jpg" muted loop playsinline preload="none" aria-label="Rust growing"></video><figcaption><i>099</i>Rust</figcaption></figure>
+        <figure title="Drying mud shrinks into plates with cracks between them. Live modifier"><video data-src="media/mudcracks.mp4" data-poster="images/p/mudcracks.jpg" muted loop playsinline preload="none" aria-label="Mud Cracks growing"></video><figcaption><i>100</i>Mud Cracks</figcaption></figure>
+        <figure title="Lava runs down from the top: a black crust with glowing cracks and a molten front. Live modifier"><video data-src="media/lava.mp4" data-poster="images/p/lava.jpg" muted loop playsinline preload="none" aria-label="Lava Flow growing"></video><figcaption><i>101</i>Lava Flow</figcaption></figure>
+        <figure title="Copper patina: a turquoise crust that streaks downwards. Live modifier"><video data-src="media/verdigris.mp4" data-poster="images/p/verdigris.jpg" muted loop playsinline preload="none" aria-label="Verdigris growing"></video><figcaption><i>102</i>Verdigris</figcaption></figure>
+        <figure title="A burning front: a glowing edge, ash behind it, cracked char inside. Live modifier"><video data-src="media/burn.mp4" data-poster="images/p/burn.jpg" muted loop playsinline preload="none" aria-label="Burn growing"></video><figcaption><i>103</i>Burn</figcaption></figure>
+        <figure title="Gray-Scott in the stripe regime: the coat of a zebra"><video data-src="media/rdzebra.mp4" data-poster="images/p/rdzebra.jpg" muted loop playsinline preload="none" aria-label="Reaction: Stripes growing"></video><figcaption><i>104</i>Reaction: Stripes</figcaption></figure>
+        <figure title="Gray-Scott spots turned into rosettes: dark rings round a tawny middle. Live simulation: press Play"><video data-src="media/leopard.mp4" data-poster="images/p/leopard.jpg" muted loop playsinline preload="none" aria-label="Reaction: Leopard growing"></video><figcaption><i>105</i>Reaction: Leopard</figcaption></figure>
+        <figure title="Old paint cracks into flakes that curl up and fall off the wood. Live modifier"><video data-src="media/peelpaint.mp4" data-poster="images/p/peelpaint.jpg" muted loop playsinline preload="none" aria-label="Peeling Paint growing"></video><figcaption><i>106</i>Peeling Paint</figcaption></figure>
+        <figure title="Wind-blown sand settles on every face that looks up and ripples into dunes. Live modifier"><video data-src="media/sand.mp4" data-poster="images/p/sand.jpg" muted loop playsinline preload="none" aria-label="Drifting Sand growing"></video><figcaption><i>107</i>Drifting Sand</figcaption></figure>
+        <figure title="Water drops bead up all over the surface, big ones among many small ones"><video data-src="media/condensation.mp4" data-poster="images/p/condensation.jpg" muted loop playsinline preload="none" aria-label="Condensation growing"></video><figcaption><i>108</i>Condensation</figcaption></figure>
+        <figure title="Soap bubbles with rainbow films crowd together in foam"><video data-src="media/foam.mp4" data-poster="images/p/foam.jpg" muted loop playsinline preload="none" aria-label="Soap Foam growing"></video><figcaption><i>109</i>Soap Foam</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="scifi">
+      <div class="fam-h"><h3>Sci-Fi</h3><span>22 types</span></div>
+      <div class="grid">
+        <figure title="An energy shield of hexagon cells (a Goldberg sphere) that pop in round the point of impact"><video data-src="media/hexshield.mp4" data-poster="images/p/hexshield.jpg" muted loop playsinline preload="none" aria-label="Hex Shield growing"></video><figcaption><i>110</i>Hex Shield</figcaption></figure>
+        <figure title="The object is printed as a flickering hologram from the bottom up. Live modifier"><video data-src="media/hologram.mp4" data-poster="images/p/hologram.jpg" muted loop playsinline preload="none" aria-label="Hologram Build growing"></video><figcaption><i>111</i>Hologram Build</figcaption></figure>
+        <figure title="The surface turns into glowing voxels that spread out from one point"><video data-src="media/voxelize.mp4" data-poster="images/p/voxelize.jpg" muted loop playsinline preload="none" aria-label="Voxel Digitize growing"></video><figcaption><i>112</i>Voxel Digitize</figcaption></figure>
+        <figure title="PCB traces leave the chips side by side, run straight, turn at 45 degrees and end in pads"><video data-src="media/circuit.mp4" data-poster="images/p/circuit.jpg" muted loop playsinline preload="none" aria-label="Circuit Traces growing"></video><figcaption><i>113</i>Circuit Traces</figcaption></figure>
+        <figure title="Long neon light trails that race over the surface and turn at right angles"><video data-src="media/lightgrid.mp4" data-poster="images/p/lightgrid.jpg" muted loop playsinline preload="none" aria-label="Light Grid growing"></video><figcaption><i>114</i>Light Grid</figcaption></figure>
+        <figure title="Hexagon nano tiles with lit seams cover the surface from one point"><video data-src="media/nanotech.mp4" data-poster="images/p/nanotech.jpg" muted loop playsinline preload="none" aria-label="Nanotech Armor growing"></video><figcaption><i>115</i>Nanotech Armor</figcaption></figure>
+        <figure title="A mirror-bright liquid metal skin flows over the object, rippling at its edge. Live modifier"><video data-src="media/liquidmetal.mp4" data-poster="images/p/liquidmetal.jpg" muted loop playsinline preload="none" aria-label="Liquid Metal growing"></video><figcaption><i>116</i>Liquid Metal</figcaption></figure>
+        <figure title="Glossy black ribbed resin, half bone and half machine, creeps over the surface. Live modifier"><video data-src="media/biomech.mp4" data-poster="images/p/biomech.jpg" muted loop playsinline preload="none" aria-label="Biomech Resin growing"></video><figcaption><i>117</i>Biomech Resin</figcaption></figure>
+        <figure title="Cyborg conduits spread over the skin and plant glowing implants at their ends"><video data-src="media/assimilate.mp4" data-poster="images/p/assimilate.jpg" muted loop playsinline preload="none" aria-label="Cyber Assimilation growing"></video><figcaption><i>118</i>Cyber Assimilation</figcaption></figure>
+        <figure title="A swarm of tiny machines eats its way over the object, lit where it is busiest. Live modifier"><video data-src="media/nanoswarm.mp4" data-poster="images/p/nanoswarm.jpg" muted loop playsinline preload="none" aria-label="Nanobot Swarm growing"></video><figcaption><i>119</i>Nanobot Swarm</figcaption></figure>
+        <figure title="The object breaks up into data cubes along a glowing edge and they float away. Live modifier"><video data-src="media/digidissolve.mp4" data-poster="images/p/digidissolve.jpg" muted loop playsinline preload="none" aria-label="Digital Dissolve growing"></video><figcaption><i>120</i>Digital Dissolve</figcaption></figure>
+        <figure title="A HUD ring: dashed arcs, tick marks, brackets and a cross hair are drawn one after another"><video data-src="media/techring.mp4" data-poster="images/p/techring.jpg" muted loop playsinline preload="none" aria-label="Tech Ring growing"></video><figcaption><i>121</i>Tech Ring</figcaption></figure>
+        <figure title="A scanner&#x27;s laser band sweeps up the object and leaves a glowing measure grid. Live modifier"><video data-src="media/scansweep.mp4" data-poster="images/p/scansweep.jpg" muted loop playsinline preload="none" aria-label="Scan Sweep growing"></video><figcaption><i>122</i>Scan Sweep</figcaption></figure>
+        <figure title="The object is drawn as a glowing wireframe first, then filled in behind it. Live modifier"><video data-src="media/wireframe.mp4" data-poster="images/p/wireframe.jpg" muted loop playsinline preload="none" aria-label="Wireframe Build growing"></video><figcaption><i>123</i>Wireframe Build</figcaption></figure>
+        <figure title="The object is beamed away in a column of light, breaking into glowing motes. Live modifier"><video data-src="media/teleport.mp4" data-poster="images/p/teleport.jpg" muted loop playsinline preload="none" aria-label="Teleport growing"></video><figcaption><i>124</i>Teleport</figcaption></figure>
+        <figure title="A clear bubble of force with rainbow ripples and a fine lit triangle mesh"><video data-src="media/forcebubble.mp4" data-poster="images/p/forcebubble.jpg" muted loop playsinline preload="none" aria-label="Force Bubble growing"></video><figcaption><i>125</i>Force Bubble</figcaption></figure>
+        <figure title="A heat camera view spreads over the object: hot spots glow white through red to blue. Live modifier"><video data-src="media/thermal.mp4" data-poster="images/p/thermal.jpg" muted loop playsinline preload="none" aria-label="Thermal Vision growing"></video><figcaption><i>126</i>Thermal Vision</figcaption></figure>
+        <figure title="Optical camouflage: the object turns into a rippling glass skin with hexagon glints. Live modifier"><video data-src="media/activecamo.mp4" data-poster="images/p/activecamo.jpg" muted loop playsinline preload="none" aria-label="Active Camo growing"></video><figcaption><i>127</i>Active Camo</figcaption></figure>
+        <figure title="Quad drones fly in from one side and hover round the object, lights blinking"><video data-src="media/drones.mp4" data-poster="images/p/drones.jpg" muted loop playsinline preload="none" aria-label="Drone Swarm growing"></video><figcaption><i>128</i>Drone Swarm</figcaption></figure>
+        <figure title="A black ball inside a blazing accretion disc, its far side bent over the top by gravity"><video data-src="media/blackhole.mp4" data-poster="images/p/blackhole.jpg" muted loop playsinline preload="none" aria-label="Black Hole growing"></video><figcaption><i>129</i>Black Hole</figcaption></figure>
+        <figure title="Floating holographic screens with graphs and text open in an arc round the object"><video data-src="media/holopanels.mp4" data-poster="images/p/holopanels.jpg" muted loop playsinline preload="none" aria-label="Holo Panels growing"></video><figcaption><i>130</i>Holo Panels</figcaption></figure>
+        <figure title="The object charges with energy: cracks of light run over it and sparks fly off. Live modifier"><video data-src="media/kinetic.mp4" data-poster="images/p/kinetic.jpg" muted loop playsinline preload="none" aria-label="Kinetic Charge growing"></video><figcaption><i>131</i>Kinetic Charge</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="mecha">
+      <div class="fam-h"><h3>Mecha</h3><span>15 types</span></div>
+      <div class="grid">
+        <figure title="Chamfered armour panels with cut corners, raised plates and bolts overlap over the hull"><video data-src="media/armor.mp4" data-poster="images/p/armor.jpg" muted loop playsinline preload="none" aria-label="Armor Plating growing"></video><figcaption><i>132</i>Armor Plating</figcaption></figure>
+        <figure title="Model-kit surface detail: boxes, cylinders, pipes and lamps crowd onto plates"><video data-src="media/greebles.mp4" data-poster="images/p/greebles.jpg" muted loop playsinline preload="none" aria-label="Greebles growing"></video><figcaption><i>133</i>Greebles</figcaption></figure>
+        <figure title="Coloured cables snake over the surface and end in plugs"><video data-src="media/cables.mp4" data-poster="images/p/cables.jpg" muted loop playsinline preload="none" aria-label="Cable Bundles growing"></video><figcaption><i>134</i>Cable Bundles</figcaption></figure>
+        <figure title="Rocket nozzles fire up one after another, each with a blue plume and shock diamonds"><video data-src="media/thrusters.mp4" data-poster="images/p/thrusters.jpg" muted loop playsinline preload="none" aria-label="Thrusters growing"></video><figcaption><i>135</i>Thrusters</figcaption></figure>
+        <figure title="Masts with cross bars, small dishes and red beacons on the high places"><video data-src="media/antennas.mp4" data-poster="images/p/antennas.jpg" muted loop playsinline preload="none" aria-label="Antenna Array growing"></video><figcaption><i>136</i>Antenna Array</figcaption></figure>
+        <figure title="Grilles with slanted slats over pits that glow with heat"><video data-src="media/vents.mp4" data-poster="images/p/vents.jpg" muted loop playsinline preload="none" aria-label="Heat Vents growing"></video><figcaption><i>137</i>Heat Vents</figcaption></figure>
+        <figure title="Scorch marks, impact craters and scratched-off paint spread over the armour. Live modifier"><video data-src="media/battledamage.mp4" data-poster="images/p/battledamage.jpg" muted loop playsinline preload="none" aria-label="Battle Damage growing"></video><figcaption><i>138</i>Battle Damage</figcaption></figure>
+        <figure title="Pixelated camouflage paint spreads over the object. Live modifier"><video data-src="media/camo.mp4" data-poster="images/p/camo.jpg" muted loop playsinline preload="none" aria-label="Digital Camo growing"></video><figcaption><i>139</i>Digital Camo</figcaption></figure>
+        <figure title="Brass and steel gear wheels of many sizes crowd over the surface"><video data-src="media/gears.mp4" data-poster="images/p/gears.jpg" muted loop playsinline preload="none" aria-label="Clockwork Gears growing"></video><figcaption><i>140</i>Clockwork Gears</figcaption></figure>
+        <figure title="Polished steam pipes run over the surface with flanged joints and valve wheels at the ends"><video data-src="media/brasspipes.mp4" data-poster="images/p/brasspipes.jpg" muted loop playsinline preload="none" aria-label="Brass Pipes growing"></video><figcaption><i>141</i>Brass Pipes</figcaption></figure>
+        <figure title="Steel plates with rows of rivets and weld seams cover the object. Live modifier"><video data-src="media/rivets.mp4" data-poster="images/p/rivets.jpg" muted loop playsinline preload="none" aria-label="Riveted Plates growing"></video><figcaption><i>142</i>Riveted Plates</figcaption></figure>
+        <figure title="Worn yellow and black warning stripes are painted over the object. Live modifier"><video data-src="media/hazard.mp4" data-poster="images/p/hazard.jpg" muted loop playsinline preload="none" aria-label="Hazard Stripes growing"></video><figcaption><i>143</i>Hazard Stripes</figcaption></figure>
+        <figure title="Blue solar panels with silver cell lines fold out on the faces that look up"><video data-src="media/solar.mp4" data-poster="images/p/solar.jpg" muted loop playsinline preload="none" aria-label="Solar Panels growing"></video><figcaption><i>144</i>Solar Panels</figcaption></figure>
+        <figure title="Camera lenses with irises and glowing pupils open all over the hull"><video data-src="media/sensoreyes.mp4" data-poster="images/p/sensoreyes.jpg" muted loop playsinline preload="none" aria-label="Sensor Eyes growing"></video><figcaption><i>145</i>Sensor Eyes</figcaption></figure>
+        <figure title="Computer fans with LED rings and spinning blades are fitted into the surface"><video data-src="media/fans.mp4" data-poster="images/p/fans.jpg" muted loop playsinline preload="none" aria-label="Cooling Fans growing"></video><figcaption><i>146</i>Cooling Fans</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="magic">
+      <div class="fam-h"><h3>Magic</h3><span>20 types</span></div>
+      <div class="grid">
+        <figure title="A ring of sparks spins up in the air, throwing sparks off, and opens a window"><video data-src="media/portal.mp4" data-poster="images/p/portal.jpg" muted loop playsinline preload="none" aria-label="Spark Portal growing"></video><figcaption><i>147</i>Spark Portal</figcaption></figure>
+        <figure title="A magic circle draws itself: rings, a star, a band of glyphs and little circles"><video data-src="media/runecircle.mp4" data-poster="images/p/runecircle.jpg" muted loop playsinline preload="none" aria-label="Rune Circle growing"></video><figcaption><i>148</i>Rune Circle</figcaption></figure>
+        <figure title="A golden geodesic barrier: triangle panes light up from the point of impact"><video data-src="media/barrier.mp4" data-poster="images/p/barrier.jpg" muted loop playsinline preload="none" aria-label="Arcane Barrier growing"></video><figcaption><i>149</i>Arcane Barrier</figcaption></figure>
+        <figure title="Glossy black goo swallows the object and reaches out with tendrils. Live modifier"><video data-src="media/symbiote.mp4" data-poster="images/p/symbiote.jpg" muted loop playsinline preload="none" aria-label="Symbiote Goo growing"></video><figcaption><i>150</i>Symbiote Goo</figcaption></figure>
+        <figure title="The object crumbles to ash from one side and the wind carries the flakes away. Live modifier"><video data-src="media/dust.mp4" data-poster="images/p/dust.jpg" muted loop playsinline preload="none" aria-label="Dust Disintegration growing"></video><figcaption><i>151</i>Dust Disintegration</figcaption></figure>
+        <figure title="Ice spikes burst out of the ground and lean away from where the spell hit"><video data-src="media/iceburst.mp4" data-poster="images/p/iceburst.jpg" muted loop playsinline preload="none" aria-label="Ice Spike Burst growing"></video><figcaption><i>152</i>Ice Spike Burst</figcaption></figure>
+        <figure title="A curse turns the object to cracked grey stone from the feet up. Live modifier"><video data-src="media/petrify.mp4" data-poster="images/p/petrify.jpg" muted loop playsinline preload="none" aria-label="Petrify growing"></video><figcaption><i>153</i>Petrify</figcaption></figure>
+        <figure title="Everything it touches turns to polished gold. Live modifier"><video data-src="media/midas.mp4" data-poster="images/p/midas.jpg" muted loop playsinline preload="none" aria-label="Midas Gold growing"></video><figcaption><i>154</i>Midas Gold</figcaption></figure>
+        <figure title="Veins of starlight branch over the surface, violet at the roots and blue at the tips"><video data-src="media/cosmic.mp4" data-poster="images/p/cosmic.jpg" muted loop playsinline preload="none" aria-label="Cosmic Veins growing"></video><figcaption><i>155</i>Cosmic Veins</figcaption></figure>
+        <figure title="Dark crystals with a magenta glow break out of the surface in clusters"><video data-src="media/corruption.mp4" data-poster="images/p/corruption.jpg" muted loop playsinline preload="none" aria-label="Crystal Corruption growing"></video><figcaption><i>156</i>Crystal Corruption</figcaption></figure>
+        <figure title="Mossy rock islands with roots hanging below rise up and float round the object"><video data-src="media/floatrocks.mp4" data-poster="images/p/floatrocks.jpg" muted loop playsinline preload="none" aria-label="Levitating Rocks growing"></video><figcaption><i>157</i>Levitating Rocks</figcaption></figure>
+        <figure title="Will-o&#x27;-the-wisps with bright cores and fading tails rise and circle"><video data-src="media/soulwisps.mp4" data-poster="images/p/soulwisps.jpg" muted loop playsinline preload="none" aria-label="Soul Wisps growing"></video><figcaption><i>158</i>Soul Wisps</figcaption></figure>
+        <figure title="Glowing chains wind round the object and lock it in place"><video data-src="media/chains.mp4" data-poster="images/p/chains.jpg" muted loop playsinline preload="none" aria-label="Binding Chains growing"></video><figcaption><i>159</i>Binding Chains</figcaption></figure>
+        <figure title="Glowing runes and knotwork lines are inked over the surface. Live modifier"><video data-src="media/runetattoo.mp4" data-poster="images/p/runetattoo.jpg" muted loop playsinline preload="none" aria-label="Rune Tattoo growing"></video><figcaption><i>160</i>Rune Tattoo</figcaption></figure>
+        <figure title="The surface turns into a window on deep space: nebulae and stars. Live modifier"><video data-src="media/galaxy.mp4" data-poster="images/p/galaxy.jpg" muted loop playsinline preload="none" aria-label="Galaxy Skin growing"></video><figcaption><i>161</i>Galaxy Skin</figcaption></figure>
+        <figure title="A clock face of rings, Roman numerals, gears and hands draws itself to stop time"><video data-src="media/timestop.mp4" data-poster="images/p/timestop.jpg" muted loop playsinline preload="none" aria-label="Time Clock growing"></video><figcaption><i>162</i>Time Clock</figcaption></figure>
+        <figure title="A transmutation circle: circle, triangle and square with planet signs and glyphs"><video data-src="media/alchemy.mp4" data-poster="images/p/alchemy.jpg" muted loop playsinline preload="none" aria-label="Alchemy Circle growing"></video><figcaption><i>163</i>Alchemy Circle</figcaption></figure>
+        <figure title="A dome of flame hexagons that lights up from the point of impact"><video data-src="media/fireshield.mp4" data-poster="images/p/fireshield.jpg" muted loop playsinline preload="none" aria-label="Fire Shield growing"></video><figcaption><i>164</i>Fire Shield</figcaption></figure>
+        <figure title="Overlapping keeled scales spread over the skin, dark green with a golden sheen"><video data-src="media/dragonscales.mp4" data-poster="images/p/dragonscales.jpg" muted loop playsinline preload="none" aria-label="Dragon Scales growing"></video><figcaption><i>165</i>Dragon Scales</figcaption></figure>
+        <figure title="A druid&#x27;s curse: furrowed bark grows over the skin and puts out leaves. Live modifier"><video data-src="media/barkskin.mp4" data-poster="images/p/barkskin.jpg" muted loop playsinline preload="none" aria-label="Bark Skin growing"></video><figcaption><i>166</i>Bark Skin</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="anime">
+      <div class="fam-h"><h3>Anime</h3><span>20 types</span></div>
+      <div class="grid">
+        <figure title="A cel-shaded golden aura of flame tongues flares up round the object"><video data-src="media/aura.mp4" data-poster="images/p/aura.jpg" muted loop playsinline preload="none" aria-label="Battle Aura growing"></video><figcaption><i>167</i>Battle Aura</figcaption></figure>
+        <figure title="Cel-shaded flame tongues in flat bands of yellow, orange and red"><video data-src="media/toonfire.mp4" data-poster="images/p/toonfire.jpg" muted loop playsinline preload="none" aria-label="Toon Flames growing"></video><figcaption><i>168</i>Toon Flames</figcaption></figure>
+        <figure title="A swirling column of cartoon smoke puffs that swell as they rise"><video data-src="media/toonsmoke.mp4" data-poster="images/p/toonsmoke.jpg" muted loop playsinline preload="none" aria-label="Toon Smoke growing"></video><figcaption><i>169</i>Toon Smoke</figcaption></figure>
+        <figure title="A ball of energy wound from many spinning lines, brightest in the core"><video data-src="media/spiralsphere.mp4" data-poster="images/p/spiralsphere.jpg" muted loop playsinline preload="none" aria-label="Spiral Sphere growing"></video><figcaption><i>170</i>Spiral Sphere</figcaption></figure>
+        <figure title="Jagged spikes of power shoot up and fan out in a crown"><video data-src="media/powerspikes.mp4" data-poster="images/p/powerspikes.jpg" muted loop playsinline preload="none" aria-label="Power Spikes growing"></video><figcaption><i>171</i>Power Spikes</figcaption></figure>
+        <figure title="Black flame-shaped curse marks spread over the skin from a seal. Live modifier"><video data-src="media/cursemarks.mp4" data-poster="images/p/cursemarks.jpg" muted loop playsinline preload="none" aria-label="Curse Marks growing"></video><figcaption><i>172</i>Curse Marks</figcaption></figure>
+        <figure title="Cherry petals swirl up in a whirlwind, round the object or over the ground"><video data-src="media/petalvortex.mp4" data-poster="images/p/petalvortex.jpg" muted loop playsinline preload="none" aria-label="Petal Vortex growing"></video><figcaption><i>173</i>Petal Vortex</figcaption></figure>
+        <figure title="Cel-shaded ice shards with flat colour bands and white outlines"><video data-src="media/toonice.mp4" data-poster="images/p/toonice.jpg" muted loop playsinline preload="none" aria-label="Toon Ice growing"></video><figcaption><i>174</i>Toon Ice</figcaption></figure>
+        <figure title="Black ink soaks over the surface with wet, feathered edges. Live modifier"><video data-src="media/sumiink.mp4" data-poster="images/p/sumiink.jpg" muted loop playsinline preload="none" aria-label="Sumi Ink growing"></video><figcaption><i>175</i>Sumi Ink</figcaption></figure>
+        <figure title="Comic-book shading in halftone dots and ink outlines spreads over the object. Live modifier"><video data-src="media/halftone.mp4" data-poster="images/p/halftone.jpg" muted loop playsinline preload="none" aria-label="Comic Halftone growing"></video><figcaption><i>176</i>Comic Halftone</figcaption></figure>
+        <figure title="A ring of focus lines shoots in round the object across the view"><video data-src="media/speedlines.mp4" data-poster="images/p/speedlines.jpg" muted loop playsinline preload="none" aria-label="Speed Lines growing"></video><figcaption><i>177</i>Speed Lines</figcaption></figure>
+        <figure title="Four-pointed twinkles pop up round the object and face the camera"><video data-src="media/sparkles.mp4" data-poster="images/p/sparkles.jpg" muted loop playsinline preload="none" aria-label="Anime Sparkles growing"></video><figcaption><i>178</i>Anime Sparkles</figcaption></figure>
+        <figure title="Puffy cartoon hearts with ink outlines float up round the object"><video data-src="media/hearts.mp4" data-poster="images/p/hearts.jpg" muted loop playsinline preload="none" aria-label="Love Hearts growing"></video><figcaption><i>179</i>Love Hearts</figcaption></figure>
+        <figure title="Red cross-shaped vein marks pop up on top: someone is furious"><video data-src="media/angermarks.mp4" data-poster="images/p/angermarks.jpg" muted loop playsinline preload="none" aria-label="Anger Marks growing"></video><figcaption><i>180</i>Anger Marks</figcaption></figure>
+        <figure title="A cel-shaded explosion: a ball of puffs, white hot inside, dark smoke outside"><video data-src="media/toonboom.mp4" data-poster="images/p/toonboom.jpg" muted loop playsinline preload="none" aria-label="Toon Explosion growing"></video><figcaption><i>181</i>Toon Explosion</figcaption></figure>
+        <figure title="Rings of force burst out along the ground one after another"><video data-src="media/shockwave.mp4" data-poster="images/p/shockwave.jpg" muted loop playsinline preload="none" aria-label="Shockwave growing"></video><figcaption><i>182</i>Shockwave</figcaption></figure>
+        <figure title="Flat zigzag lightning bolts with ink outlines crackle up"><video data-src="media/toonbolts.mp4" data-poster="images/p/toonbolts.jpg" muted loop playsinline preload="none" aria-label="Toon Bolts growing"></video><figcaption><i>183</i>Toon Bolts</figcaption></figure>
+        <figure title="An orb charges up and fires a beam with spiralling ribbons"><video data-src="media/energybeam.mp4" data-poster="images/p/energybeam.jpg" muted loop playsinline preload="none" aria-label="Energy Beam growing"></video><figcaption><i>184</i>Energy Beam</figcaption></figure>
+        <figure title="Satin ribbons swirl round the object like a transformation scene"><video data-src="media/ribbons.mp4" data-poster="images/p/ribbons.jpg" muted loop playsinline preload="none" aria-label="Magic Ribbons growing"></video><figcaption><i>185</i>Magic Ribbons</figcaption></figure>
+        <figure title="The object turns into a flat-shaded cartoon with an ink outline. Live modifier"><video data-src="media/celshade.mp4" data-poster="images/p/celshade.jpg" muted loop playsinline preload="none" aria-label="Cel Shade growing"></video><figcaption><i>186</i>Cel Shade</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="horror">
+      <div class="fam-h"><h3>Horror</h3><span>10 types</span></div>
+      <div class="grid">
+        <figure title="Wet eyeballs with veined whites open all over the surface and stare"><video data-src="media/eyes.mp4" data-poster="images/p/eyes.jpg" muted loop playsinline preload="none" aria-label="Creepy Eyes growing"></video><figcaption><i>187</i>Creepy Eyes</figcaption></figure>
+        <figure title="Curved yellowed fangs break out of gums all over the object"><video data-src="media/fangs.mp4" data-poster="images/p/fangs.jpg" muted loop playsinline preload="none" aria-label="Fangs growing"></video><figcaption><i>188</i>Fangs</figcaption></figure>
+        <figure title="Curling tentacles with rows of suckers reach out of the surface"><video data-src="media/tentacles.mp4" data-poster="images/p/tentacles.jpg" muted loop playsinline preload="none" aria-label="Tentacles growing"></video><figcaption><i>189</i>Tentacles</figcaption></figure>
+        <figure title="Swollen boils with shiny tops crowd together on the skin"><video data-src="media/pustules.mp4" data-poster="images/p/pustules.jpg" muted loop playsinline preload="none" aria-label="Pustules growing"></video><figcaption><i>190</i>Pustules</figcaption></figure>
+        <figure title="Blood pours over the top and runs down the sides in drips. Live modifier"><video data-src="media/blooddrips.mp4" data-poster="images/p/blooddrips.jpg" muted loop playsinline preload="none" aria-label="Blood Drips growing"></video><figcaption><i>191</i>Blood Drips</figcaption></figure>
+        <figure title="Rotting grey-green flesh spreads in sores and grows a fuzz of mould. Live modifier"><video data-src="media/zombierot.mp4" data-poster="images/p/zombierot.jpg" muted loop playsinline preload="none" aria-label="Zombie Rot growing"></video><figcaption><i>192</i>Zombie Rot</figcaption></figure>
+        <figure title="Leathery eggs with a four-lobed lid and a glow inside stand in a clutch"><video data-src="media/alieneggs.mp4" data-poster="images/p/alieneggs.jpg" muted loop playsinline preload="none" aria-label="Alien Eggs growing"></video><figcaption><i>193</i>Alien Eggs</figcaption></figure>
+        <figure title="Curved bone spikes burst out of the surface in clusters"><video data-src="media/bonespikes.mp4" data-poster="images/p/bonespikes.jpg" muted loop playsinline preload="none" aria-label="Bone Spikes growing"></video><figcaption><i>194</i>Bone Spikes</figcaption></figure>
+        <figure title="Old linen bandages wind round and round the object, frayed and stained"><video data-src="media/mummy.mp4" data-poster="images/p/mummy.jpg" muted loop playsinline preload="none" aria-label="Mummy Wrap growing"></video><figcaption><i>195</i>Mummy Wrap</figcaption></figure>
+        <figure title="Black veins of corruption creep over the skin with a sickly glow"><video data-src="media/darkveins.mp4" data-poster="images/p/darkveins.jpg" muted loop playsinline preload="none" aria-label="Dark Veins growing"></video><figcaption><i>196</i>Dark Veins</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="sweets">
+      <div class="fam-h"><h3>Sweets</h3><span>6 types</span></div>
+      <div class="grid">
+        <figure title="Pink icing pours over the top, drips down the sides and catches sprinkles. Live modifier"><video data-src="media/frosting.mp4" data-poster="images/p/frosting.jpg" muted loop playsinline preload="none" aria-label="Pink Frosting growing"></video><figcaption><i>197</i>Pink Frosting</figcaption></figure>
+        <figure title="Glossy melted chocolate coats the object and runs down in thick drips. Live modifier"><video data-src="media/chocolate.mp4" data-poster="images/p/chocolate.jpg" muted loop playsinline preload="none" aria-label="Melted Chocolate growing"></video><figcaption><i>198</i>Melted Chocolate</figcaption></figure>
+        <figure title="Golden honey flows over the object and hangs in long glowing drips. Live modifier"><video data-src="media/honey.mp4" data-poster="images/p/honey.jpg" muted loop playsinline preload="none" aria-label="Honey growing"></video><figcaption><i>199</i>Honey</figcaption></figure>
+        <figure title="Piped swirls of whipped cream, star-ridged, each topped with a cherry"><video data-src="media/whipcream.mp4" data-poster="images/p/whipcream.jpg" muted loop playsinline preload="none" aria-label="Whipped Cream growing"></video><figcaption><i>200</i>Whipped Cream</figcaption></figure>
+        <figure title="Clusters of coloured sugar crystals grow like a geode of sweets"><video data-src="media/rockcandy.mp4" data-poster="images/p/rockcandy.jpg" muted loop playsinline preload="none" aria-label="Rock Candy growing"></video><figcaption><i>201</i>Rock Candy</figcaption></figure>
+        <figure title="Spiral swirl lollipops on white sticks stand round in a bunch"><video data-src="media/lollipops.mp4" data-poster="images/p/lollipops.jpg" muted loop playsinline preload="none" aria-label="Lollipops growing"></video><figcaption><i>202</i>Lollipops</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="festive">
+      <div class="fam-h"><h3>Festive</h3><span>6 types</span></div>
+      <div class="grid">
+        <figure title="A string of warm little bulbs winds round the object and lights up along the wire"><video data-src="media/fairylights.mp4" data-poster="images/p/fairylights.jpg" muted loop playsinline preload="none" aria-label="Fairy Lights growing"></video><figcaption><i>203</i>Fairy Lights</figcaption></figure>
+        <figure title="Shiny glass baubles in festive colours hang from the lower edges"><video data-src="media/baubles.mp4" data-poster="images/p/baubles.jpg" muted loop playsinline preload="none" aria-label="Baubles growing"></video><figcaption><i>204</i>Baubles</figcaption></figure>
+        <figure title="Carved pumpkins with candle-lit faces sit round and grin at the camera"><video data-src="media/pumpkins.mp4" data-poster="images/p/pumpkins.jpg" muted loop playsinline preload="none" aria-label="Jack-o&#x27;-Lanterns growing"></video><figcaption><i>205</i>Jack-o&#x27;-Lanterns</figcaption></figure>
+        <figure title="Shells burst high in the air one after another into drooping stars of colour"><video data-src="media/fireworks.mp4" data-poster="images/p/fireworks.jpg" muted loop playsinline preload="none" aria-label="Fireworks growing"></video><figcaption><i>206</i>Fireworks</figcaption></figure>
+        <figure title="A pop of paper confetti and streamers bursts out of the top and tumbles down"><video data-src="media/confetti.mp4" data-poster="images/p/confetti.jpg" muted loop playsinline preload="none" aria-label="Confetti growing"></video><figcaption><i>207</i>Confetti</figcaption></figure>
+        <figure title="Paper lanterns lit from inside rise slowly into the night"><video data-src="media/lanterns.mp4" data-poster="images/p/lanterns.jpg" muted loop playsinline preload="none" aria-label="Sky Lanterns growing"></video><figcaption><i>208</i>Sky Lanterns</figcaption></figure>
+      </div>
+    </div>
+    <div class="fam" id="art">
+      <div class="fam-h"><h3>Art</h3><span>9 types</span></div>
+      <div class="grid">
+        <figure title="The object cracks like pottery and the cracks are mended with gold. Live modifier"><video data-src="media/kintsugi.mp4" data-poster="images/p/kintsugi.jpg" muted loop playsinline preload="none" aria-label="Kintsugi growing"></video><figcaption><i>209</i>Kintsugi</figcaption></figure>
+        <figure title="Coloured glass panes in black lead lines spread over the object and glow. Live modifier"><video data-src="media/stainedglass.mp4" data-poster="images/p/stainedglass.jpg" muted loop playsinline preload="none" aria-label="Stained Glass growing"></video><figcaption><i>210</i>Stained Glass</figcaption></figure>
+        <figure title="Small glazed tiles with grout between them are laid over the surface. Live modifier"><video data-src="media/mosaic.mp4" data-poster="images/p/mosaic.jpg" muted loop playsinline preload="none" aria-label="Mosaic growing"></video><figcaption><i>211</i>Mosaic</figcaption></figure>
+        <figure title="The object is knitted over in striped wool, from the bottom up. Live modifier"><video data-src="media/yarnbomb.mp4" data-poster="images/p/yarnbomb.jpg" muted loop playsinline preload="none" aria-label="Yarn Bomb growing"></video><figcaption><i>212</i>Yarn Bomb</figcaption></figure>
+        <figure title="The object is drawn in graphite hatching on paper, darker in the shadows. Live modifier"><video data-src="media/pencil.mp4" data-poster="images/p/pencil.jpg" muted loop playsinline preload="none" aria-label="Pencil Sketch growing"></video><figcaption><i>213</i>Pencil Sketch</figcaption></figure>
+        <figure title="Thin sheets of gold leaf are laid on with torn edges and fine wrinkles. Live modifier"><video data-src="media/goldleaf.mp4" data-poster="images/p/goldleaf.jpg" muted loop playsinline preload="none" aria-label="Gold Leaf growing"></video><figcaption><i>214</i>Gold Leaf</figcaption></figure>
+        <figure title="The object turns to polished white marble with grey veins, like a statue. Live modifier"><video data-src="media/marble.mp4" data-poster="images/p/marble.jpg" muted loop playsinline preload="none" aria-label="Carrara Marble growing"></video><figcaption><i>215</i>Carrara Marble</figcaption></figure>
+        <figure title="The surface is built up from studded plastic toy bricks in bright colours, layer by layer"><video data-src="media/bricks.mp4" data-poster="images/p/bricks.jpg" muted loop playsinline preload="none" aria-label="Toy Bricks growing"></video><figcaption><i>216</i>Toy Bricks</figcaption></figure>
+        <figure title="Folded paper cranes in many colours fly in and circle the object"><video data-src="media/origami.mp4" data-poster="images/p/origami.jpg" muted loop playsinline preload="none" aria-label="Origami Cranes growing"></video><figcaption><i>217</i>Origami Cranes</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="library">
+    <h2>No add-on? Drag them in.</h2>
+    <p>The download also holds all 217 as a Blender asset library: 14 .blend files, one per family, with
+      previews and catalogs. Drag a growth from the Asset Browser into any scene and press play. Its growth is keyframed
+      from frame 1 to 120, and it works without the add-on.</p>
+    <figure class="shot"><img src="images/library.jpg" alt="The Growth Lab asset library in the Blender 5.2 Asset Browser" loading="lazy">
+      <figcaption>The library in Blender 5.2's Asset Browser.</figcaption></figure>
+  </section>
+
+  <section class="sec" id="specs">
+    <h2>What you get.</h2>
+    <dl>
+      <dt>Blender</dt><dd>5.2 and 5.3, tested on both.</dd>
+      <dt>In the download</dt><dd>The add-on (growth_lab-1.5.0.zip) and the Growth Lab Library (14 .blend
+        files, catalogs and a short README).</dd>
+      <dt>Families</dt><dd>Plants, Sea, Fungi &amp; Moss, Ice &amp; Crystal, Networks, Patterns, Sci-Fi, Mecha, Magic, Anime, Horror, Sweets, Festive and Art.</dd>
+      <dt>Engines</dt><dd>23 growth engines, among them space colonization, DLA and Eden growth, differential
+        growth, dielectric-breakdown lightning, L-systems, hyphae, ivy, Reiter snowflakes, Kobayashi dendrites,
+        Physarum, Turing and Gray-Scott reaction-diffusion, Raup shells and phyllotaxis.</dd>
+      <dt>Materials</dt><dd>One procedural material per type, no image textures, for EEVEE and Cycles.</dd>
+      <dt>Tools</dt><dd>Grow, Animate Growth, Set Look, Bake Pattern, Copy as Mesh, Even Out Mesh, Write Vertex Group
+        (hands the growth to other modifiers) and Studio Setup.</dd>
+    </dl>
+  </section>
+
+  <section class="ai" id="ai">
+    <h2>Made with AI.</h2>
+    <p>Growth Lab was made with AI: its code, growth engines and materials were written with an AI model, then run and
+      checked in Blender 5.2 and 5.3, where an automated test grows every one of the 217 types. Every clip on this page
+      is the add-on's own render.</p>
+  </section>
+
+  <footer><span>Growth Lab 1.5.0 for Blender</span><span>&copy; BlenderProcedural. All rights reserved.</span></footer>
+</div>
+<script>
+  // loops load near the screen and play only while on it; far away they let go of their video again, so the
+  // browser never holds more than a screenful of players. Reduced motion: posters only, a click plays.
+  (function () {
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var vids = [].slice.call(document.querySelectorAll("video[data-src]"));
+    function poster(v) { if (!v.getAttribute("poster")) { v.setAttribute("poster", v.getAttribute("data-poster")); } }
+    function play(v) {
+      poster(v);
+      // a mosaic tile waits data-t seconds on its poster first, so the tiles never grow in step
+      var t = parseFloat(v.getAttribute("data-t"));
+      if (t && !v._waited) { v._waited = true; v._timer = setTimeout(function () { play(v); }, t * 1000); return; }
+      if (!v.getAttribute("src")) { v.setAttribute("src", v.getAttribute("data-src")); }
+      var p = v.play(); if (p && p.catch) { p.catch(function () {}); }
+    }
+    function drop(v) {
+      clearTimeout(v._timer); v._waited = false;
+      if (v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }
+    }
+    vids.forEach(function (v) { v.addEventListener("click", function () { if (v.paused) { play(v); } else { v.pause(); } }); });
+    if (!("IntersectionObserver" in window)) { vids.forEach(function (v) { poster(v); if (!still) { play(v); } }); return; }
+    var near = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { poster(e.target); } });
+    }, { rootMargin: "1200px 0px" });
+    var on = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { if (!still) { play(e.target); } } else { drop(e.target); } });
+    }, { rootMargin: "250px 0px" });
+    vids.forEach(function (v) { near.observe(v); on.observe(v); });
+  })();
+  // inside an iframe: other pages open in a new tab, and the height goes to the parent
+  (function () {
+    if (window.self === window.top) return;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a");
+      if (!a || (a.getAttribute("href") || "").charAt(0) === "#") return;
+      a.target = "_blank"; a.rel = "noopener";
+    });
+    function post() { try { parent.postMessage({ type: "growthlab-height", height: document.documentElement.scrollHeight }, "*"); } catch (err) {} }
+    window.addEventListener("load", post);
+    if (window.ResizeObserver) { new ResizeObserver(post).observe(document.body); }
+  })();
+</script>
+</body>
+</html>
