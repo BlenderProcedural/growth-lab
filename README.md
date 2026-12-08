@@ -20,11 +20,11 @@ at any column width; `height` is only a fallback. Links to other pages open in a
 height to the parent as `{type: "growthlab-height", height}`.
 
 ```html
-<iframe src="https://blenderprocedural.github.io/growth-lab/" title="Growth Lab" width="100%" height="HEIGHT" frameborder="0"
-  style="width:100%;height:auto;aspect-ratio:832/HEIGHT;border:0;display:block"></iframe>
+<iframe src="https://blenderprocedural.github.io/growth-lab/" title="Growth Lab" width="100%" height="16840" frameborder="0"
+  style="width:100%;height:auto;aspect-ratio:832/16840;border:0;display:block"></iframe>
 ```
 
-`HEIGHT` is the page height at 832 px. Add `?embed=1` to the URL to preview the scaled layout outside an iframe.
+16840 is the page height at 832 px. Add `?embed=1` to the URL to preview the scaled layout outside an iframe.
 
 ## License
 
